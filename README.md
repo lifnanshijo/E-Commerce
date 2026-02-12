@@ -1,6 +1,6 @@
-# E-Commerce Website with Next.js and Supabase
+# Reshmiz Collection - E-Commerce Platform
 
-A full-featured e-commerce platform built with Next.js 14, Supabase, and Stripe for payment processing.
+A full-featured fashion and lifestyle e-commerce platform built with Next.js 14, Supabase, and Stripe for payment processing.
 
 ## 🚀 Features
 
@@ -62,7 +62,7 @@ npm install
 
 1. Create a new project at [supabase.com](https://supabase.com)
 2. Go to SQL Editor and run the schema:
-   - Execute `supabase/schema.sql`
+   - Execute `supabase/schema.sql` (includes auto-profile creation for OAuth)
    - Execute `supabase/policies.sql`
 3. Enable authentication providers (Email is required, OAuth is optional):
    - Go to Authentication > Providers
@@ -70,6 +70,8 @@ npm install
    - **Google OAuth** (optional): See [SETUP_OAUTH.md](SETUP_OAUTH.md) for setup instructions
    - **GitHub OAuth** (optional): See [SETUP_OAUTH.md](SETUP_OAUTH.md) for setup instructions
 4. Get your project credentials from Settings > API
+
+**Important:** The schema includes a trigger that automatically creates user profiles for both email/password AND OAuth signups. See [OAUTH_DATABASE_FLOW.md](OAUTH_DATABASE_FLOW.md) for details on how OAuth authentication works with the database.
 
 **Note:** Email/password authentication works out of the box. Google and GitHub OAuth are optional features that require additional setup. See [SETUP_OAUTH.md](SETUP_OAUTH.md) for details.
 
@@ -107,6 +109,20 @@ npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+### 6. Create Admin Account
+
+To access admin features:
+
+1. **Quick Demo Method**: 
+   - Go to Supabase Dashboard → Authentication → Users
+   - Create user with email: `lifnirabiya@gmail.com` and password: `lifni@2002`
+   - Run SQL: `UPDATE profiles SET role = 'admin' WHERE email = 'lifnirabiya@gmail.com';`
+   - Use the **"Fill Admin Credentials"** button on the login page
+   
+2. **Custom Admin**: See [ADMIN_DEMO_SETUP.md](ADMIN_DEMO_SETUP.md) for detailed instructions
+
+The admin dashboard will be available at `/admin` after login.
 
 ## 📁 Project Structure
 

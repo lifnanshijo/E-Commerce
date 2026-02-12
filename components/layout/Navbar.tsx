@@ -3,13 +3,15 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
-import { FiShoppingCart, FiHeart, FiUser, FiSearch, FiMenu, FiX } from 'react-icons/fi';
+import { FiShoppingCart, FiHeart, FiUser, FiSearch, FiMenu, FiX, FiLogOut, FiSettings } from 'react-icons/fi';
 import { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 
 export default function Navbar() {
   const [user, setUser] = useState<any>(null);
+  const [profile, setProfile] = useState<any>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
   const router = useRouter();
   const supabase = createClient();
 
@@ -18,6 +20,11 @@ export default function Navbar() {
 
     const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
       setUser(session?.user ?? null);
+      if (session?.user) {
+        getProfile(session.user.id);
+      } else {
+        setProfile(null);
+      }
     });
 
     return () => {
@@ -26,8 +33,22 @@ export default function Navbar() {
   }, []);
 
   const getUser = async () => {
+    setDropdownOpen(false);
+    setMobileMenuOpen(false);
     const { data: { user } } = await supabase.auth.getUser();
     setUser(user);
+    if (user) {
+      getProfile(user.id);
+    }
+  };
+
+  const getProfile = async (userId: string) => {
+    const { data } = await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', userId)
+      .single();
+    setProfile(data);
   };
 
   const handleSignOut = async () => {
@@ -42,8 +63,15 @@ export default function Navbar() {
       <div className="container mx-auto px-4">
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
-          <Link href="/" className="text-2xl font-bold text-primary-600">
-            E-Store
+          <Link href="/" className="flex items-center gap-2">
+            {/* Logo Space - Replace with your logo */}
+            <div className="w-10 h-10 bg-primary-600 rounded-lg flex items-center justify-center">
+              <span className="text-white font-bold text-xl">R</span>
+            </div>
+            <div className="flex flex-col">
+              <span className="text-xl font-bold text-primary-600 leading-tight">Reshmiz</span>
+              <span className="text-xs text-gray-600 -mt-1">Collection</span>
+            </div>
           </Link>
 
           {/* Search Bar - Desktop */}
@@ -71,25 +99,59 @@ export default function Navbar() {
             </Link>
             <Link href="/cart" className="text-gray-700 hover:text-primary-600">
               <FiShoppingCart className="text-xl" />
-            </Link>
-            {user ? (
-              <div className="relative group">
-                <button className="flex items-center space-x-2 text-gray-700 hover:text-primary-600">
+            </Link>">
+                <button 
+                  onClick={() => setDropdownOpen(!dropdownOpen)}
+                  className="flex items-center space-x-2 text-gray-700 hover:text-primary-600"
+                >
                   <FiUser className="text-xl" />
                   <span>Account</span>
                 </button>
-                <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 invisible group-hover:visible">
-                  <Link href="/profile" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
-                    My Profile
-                  </Link>
-                  <Link href="/orders" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
-                    My Orders
-                  </Link>
-                  <button
-                    onClick={handleSignOut}
-                    className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                  >
-                    Sign Out
+                {dropdownOpen && (
+                  <>
+                    <div 
+                      className="fixed inset-0 z-10" 
+                      onClick={() => setDropdownOpen(false)}
+                    ></div>
+                    <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-20 border border-gray-200">
+                      <Link 
+                        href="/profile" 
+                        onClick={() => setDropdownOpen(false)}
+                        className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                      >
+                        My Profile
+                      </Link>
+                      <Link 
+                        href="/orders" 
+                        onClick={() => setDropdownOpen(false)}
+                        className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                      >
+                        My Orders
+                      </Link>
+                      {profile?.role === 'admin' && (
+                        <>
+                          <div className="border-t border-gray-200 my-1"></div>
+                          <Link 
+                            href="/admin" 
+                            onClick={() => setDropdownOpen(false)}
+                            className="flex items-center gap-2 px-4 py-2 text-sm text-purple-600 hover:bg-purple-50 font-medium"
+                          >
+                            <FiSettings className="text-sm" />
+                            Admin Panel
+                          </Link>
+                        </>
+                      )}
+                      <div className="border-t border-gray-200 my-1"></div>
+                      <button
+                        onClick={handleSignOut}
+                        className="flex items-center gap-2 w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 font-medium"
+                      >
+                        <FiLogOut className="text-sm" />
+                        Sign Out
+                      </button>
+                    </div>
+                  </>
+                )}gn Out
                   </button>
                 </div>
               </div>
@@ -103,21 +165,42 @@ export default function Navbar() {
             )}
           </div>
 
-          {/* Mobile Menu Button */}
-          <button
-            className="md:hidden text-gray-700"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          >
-            {mobileMenuOpen ? <FiX className="text-2xl" /> : <FiMenu className="text-2xl" />}
-          </button>
-        </div>
-
-        {/* Mobile Menu */}
-        {mobileMenuOpen && (
-          <div className="md:hidden py-4 space-y-4">
-            <div className="relative">
-              <input
-                type="text"
+          {/* Mobile M
+                  href="/profile" 
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block text-gray-700 hover:text-primary-600"
+                >
+                  My Profile
+                </Link>
+                <Link 
+                  href="/orders" 
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block text-gray-700 hover:text-primary-600"
+                >
+                  My Orders
+                </Link>
+                {profile?.role === 'admin' && (
+                  <Link 
+                    href="/admin" 
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="block text-purple-600 hover:text-purple-700 font-medium"
+                  >
+                    Admin Panel
+                  </Link>
+                )}
+                <button
+                  onClick={handleSignOut}
+                  className="block w-full text-left text-red-600 hover:text-red-700 font-medium"
+                >
+                  Sign Out
+                </button>
+              </>
+            ) : (
+              <Link 
+                href="/auth/login" 
+                onClick={() => setMobileMenuOpen(false)}
+                className="block text-primary-600 font-semibold"
+              
                 placeholder="Search products..."
                 className="w-full px-4 py-2 pl-10 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
               />

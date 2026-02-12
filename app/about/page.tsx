@@ -7,7 +7,7 @@ export default function AboutPage() {
         <div className="bg-white rounded-lg shadow-md p-8">
           <h2 className="text-2xl font-bold mb-4">Our Story</h2>
           <p className="text-gray-700 mb-4">
-            Founded in 2024, E-Store began with a simple mission: to make online shopping easier,
+            Founded in 2024, Reshmiz Collection began with a simple mission: to make online shopping easier,
             more affordable, and accessible to everyone. What started as a small startup has grown
             into a trusted e-commerce platform serving thousands of customers.
           </p>

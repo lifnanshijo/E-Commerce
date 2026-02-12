@@ -8,9 +8,9 @@ export default function Footer() {
         <div className="grid md:grid-cols-4 gap-8">
           {/* Company Info */}
           <div>
-            <h3 className="text-white text-lg font-semibold mb-4">E-Store</h3>
+            <h3 className="text-white text-lg font-semibold mb-4">Reshmiz Collection</h3>
             <p className="text-sm mb-4 text-primary-100">
-              Your one-stop shop for amazing products with unbeatable deals.
+              Your one-stop destination for fashion and lifestyle products with unbeatable deals.
             </p>
             <div className="flex space-x-4">
               <a href="https://facebook.com" className="hover:text-primary-200 transition-colors">
@@ -62,7 +62,7 @@ export default function Footer() {
         </div>
 
         <div className="border-t border-primary-700 mt-8 pt-8 text-center text-sm text-primary-100">
-          <p>&copy; {new Date().getFullYear()} E-Store. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} Reshmiz Collection. All rights reserved.</p>
         </div>
       </div>
     </footer>

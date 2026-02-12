@@ -9,8 +9,8 @@ import Footer from "@/components/layout/Footer";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "E-Commerce Store - Best Deals Online",
-  description: "Shop the latest products with great offers and deals",
+  title: "Reshmiz Collection - Best Deals Online",
+  description: "Shop the latest fashion and lifestyle products at Reshmiz Collection with great offers and exclusive deals",
 };
 
 export default function RootLayout({

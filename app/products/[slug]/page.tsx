@@ -1,8 +1,10 @@
 import { createClient } from '@/lib/supabase/server';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
-import { FiHeart, FiShoppingCart, FiStar } from 'react-icons/fi';
+import { FiStar } from 'react-icons/fi';
 import Link from 'next/link';
+import { formatINR } from '@/lib/utils/currency';
+import ProductActions from '@/components/products/ProductActions';
 
 interface ProductPageProps {
   params: {
@@ -111,10 +113,10 @@ export default async function ProductPage({ params }: ProductPageProps) {
           {/* Price */}
           <div className="mb-6">
             <div className="flex items-center gap-3">
-              <span className="text-4xl font-bold text-gray-900">${product.price}</span>
+              <span className="text-4xl font-bold text-gray-900">{formatINR(product.price)}</span>
               {hasDiscount && (
                 <>
-                  <span className="text-2xl text-gray-500 line-through">${product.compare_at_price}</span>
+                  <span className="text-2xl text-gray-500 line-through">{formatINR(product.compare_at_price)}</span>
                   <span className="bg-red-500 text-white px-3 py-1 rounded-full text-sm font-semibold">
                     Save {discountPercentage}%
                   </span>
@@ -138,22 +140,16 @@ export default async function ProductPage({ params }: ProductPageProps) {
             <p className="text-gray-600">{product.description}</p>
           </div>
 
-          {/* Actions */}
-          <div className="flex gap-4 mb-6">
-            <button 
-              disabled={product.stock_quantity === 0}
-              className="flex-1 bg-primary-600 text-white py-3 px-6 rounded-lg hover:bg-primary-700 transition flex items-center justify-center gap-2 disabled:bg-gray-400 disabled:cursor-not-allowed"
-            >
-              <FiShoppingCart />
-              Add to Cart
-            </button>
-            <button className="bg-gray-100 text-gray-700 p-3 rounded-lg hover:bg-gray-200 transition">
-              <FiHeart className="text-xl" />
-            </button>
-          </div>
+          {/* Action Buttons */}
+          <ProductActions
+            productId={product.id}
+            productName={product.name}
+            price={product.price}
+            stockQuantity={product.stock_quantity}
+          />
 
           {/* Additional Info */}
-          <div className="border-t pt-6 space-y-3">
+          <div className="border-t pt-6 space-y-3 mt-6">
             <div className="flex justify-between">
               <span className="text-gray-600">SKU:</span>
               <span className="font-semibold">{product.sku || 'N/A'}</span>
@@ -188,7 +184,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
                 </div>
                 <div className="p-4">
                   <h3 className="font-semibold text-gray-800 mb-2 line-clamp-1">{relatedProduct.name}</h3>
-                  <p className="text-xl font-bold text-gray-900">${relatedProduct.price}</p>
+                  <p className="text-xl font-bold text-gray-900">{formatINR(relatedProduct.price)}</p>
                 </div>
               </Link>
             ))}

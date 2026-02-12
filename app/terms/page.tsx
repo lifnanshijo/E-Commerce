@@ -9,7 +9,7 @@ export default function TermsPage() {
         <section>
           <h2 className="text-xl font-bold mb-3">1. Agreement to Terms</h2>
           <p className="text-gray-700">
-            By accessing and using E-Store, you accept and agree to be bound by the terms and provisions
+            By accessing and using Reshmiz Collection, you accept and agree to be bound by the terms and provisions
             of this agreement. If you do not agree to these terms, please do not use our service.
           </p>
         </section>
@@ -17,7 +17,7 @@ export default function TermsPage() {
         <section>
           <h2 className="text-xl font-bold mb-3">2. Use License</h2>
           <p className="text-gray-700 mb-2">
-            Permission is granted to temporarily use E-Store for personal, non-commercial transitory viewing only.
+            Permission is granted to temporarily use Reshmiz Collection for personal, non-commercial transitory viewing only.
             This is the grant of a license, not a transfer of title, and under this license you may not:
           </p>
           <ul className="list-disc list-inside space-y-1 ml-4 text-gray-700">
@@ -63,7 +63,7 @@ export default function TermsPage() {
         <section>
           <h2 className="text-xl font-bold mb-3">7. Limitation of Liability</h2>
           <p className="text-gray-700">
-            E-Store shall not be liable for any indirect, incidental, special, consequential or punitive
+            Reshmiz Collection shall not be liable for any indirect, incidental, special, consequential or punitive
             damages resulting from your use of or inability to use the service.
           </p>
         </section>
@@ -71,7 +71,7 @@ export default function TermsPage() {
         <section>
           <h2 className="text-xl font-bold mb-3">8. Contact Information</h2>
           <p className="text-gray-700">
-            If you have any questions about these Terms, please contact us at legal@estore.com
+            If you have any questions about these Terms, please contact us at legal@reshmizcollection.com
           </p>
         </section>
       </div>

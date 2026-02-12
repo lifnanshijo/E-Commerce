@@ -42,10 +42,10 @@ export default async function ProductsPage() {
         </select>
         <select className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500">
           <option value="">Price Range</option>
-          <option value="0-50">Under $50</option>
-          <option value="50-100">$50 - $100</option>
-          <option value="100-200">$100 - $200</option>
-          <option value="200+">$200+</option>
+          <option value="0-50">Under ₹50</option>
+          <option value="50-100">₹50 - ₹100</option>
+          <option value="100-200">₹100 - ₹200</option>
+          <option value="200+">₹200+</option>
         </select>
       </div>
 

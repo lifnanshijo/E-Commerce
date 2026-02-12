@@ -1,7 +1,9 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { Product } from '@/lib/types';
-import { FiHeart, FiShoppingCart } from 'react-icons/fi';
+import { formatINR } from '@/lib/utils/currency';
+import AddToCartButton from './AddToCartButton';
+import WishlistButton from './WishlistButton';
 
 interface ProductCardProps {
   product: Product;
@@ -55,10 +57,10 @@ export default function ProductCard({ product }: ProductCardProps) {
         
         <div className="flex items-center justify-between mb-3">
           <div>
-            <span className="text-2xl font-bold text-gray-900">${product.price}</span>
+            <span className="text-2xl font-bold text-gray-900">{formatINR(product.price)}</span>
             {hasDiscount && (
               <span className="text-sm text-gray-500 line-through ml-2">
-                ${product.compare_at_price}
+                {formatINR(product.compare_at_price!)}
               </span>
             )}
           </div>
@@ -71,13 +73,18 @@ export default function ProductCard({ product }: ProductCardProps) {
         </div>
 
         <div className="flex gap-2">
-          <button className="flex-1 bg-gradient-to-r from-primary-500 to-primary-600 text-white py-2 px-4 rounded-lg hover:from-primary-600 hover:to-primary-700 transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2">
-            <FiShoppingCart />
-            Add to Cart
-          </button>
-          <button className="bg-primary-50 text-primary-600 p-2 rounded-lg hover:bg-primary-100 transition border border-primary-200">
-            <FiHeart />
-          </button>
+          <AddToCartButton
+            productId={product.id}
+            productName={product.name}
+            price={product.price}
+            stockQuantity={product.stock_quantity}
+            className="flex-1"
+          />
+          <WishlistButton
+            productId={product.id}
+            productName={product.name}
+            iconOnly={true}
+          />
         </div>
       </div>
     </div>

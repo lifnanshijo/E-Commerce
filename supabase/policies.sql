@@ -11,39 +11,57 @@ ALTER TABLE order_items ENABLE ROW LEVEL SECURITY;
 ALTER TABLE coupons ENABLE ROW LEVEL SECURITY;
 ALTER TABLE reviews ENABLE ROW LEVEL SECURITY;
 
+-- Create helper function to check admin role
+CREATE OR REPLACE FUNCTION is_admin(user_id UUID)
+RETURNS BOOLEAN AS $$
+BEGIN
+    RETURN EXISTS (
+        SELECT 1 FROM profiles 
+        WHERE id = user_id AND role = 'admin'
+    );
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
 -- Profiles policies
 CREATE POLICY "Public profiles are viewable by everyone" ON profiles FOR SELECT USING (true);
-CREATE POLICY "Users can update own profile" ON profiles FOR UPDATE USING (auth.uid() = id);
 CREATE POLICY "Users can insert own profile" ON profiles FOR INSERT WITH CHECK (auth.uid() = id);
+CREATE POLICY "Users can update own profile" ON profiles FOR UPDATE USING (auth.uid() = id);
+CREATE POLICY "Admins can update any profile role" ON profiles FOR UPDATE USING (
+  is_admin(auth.uid())
+) WITH CHECK (
+  is_admin(auth.uid())
+);
 
 -- Categories policies (public read, admin write)
 CREATE POLICY "Categories are viewable by everyone" ON categories FOR SELECT USING (true);
 CREATE POLICY "Only admins can insert categories" ON categories FOR INSERT WITH CHECK (
-  EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'admin')
+  is_admin(auth.uid())
 );
 CREATE POLICY "Only admins can update categories" ON categories FOR UPDATE USING (
-  EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'admin')
+  is_admin(auth.uid())
 );
 CREATE POLICY "Only admins can delete categories" ON categories FOR DELETE USING (
-  EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'admin')
+  is_admin(auth.uid())
 );
 
 -- Products policies (public read, admin write)
-CREATE POLICY "Active products are viewable by everyone" ON products FOR SELECT USING (status = 'active' OR EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'admin'));
+CREATE POLICY "Active products are viewable by everyone" ON products FOR SELECT USING (
+  status = 'active' OR is_admin(auth.uid())
+);
 CREATE POLICY "Only admins can insert products" ON products FOR INSERT WITH CHECK (
-  EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'admin')
+  is_admin(auth.uid())
 );
 CREATE POLICY "Only admins can update products" ON products FOR UPDATE USING (
-  EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'admin')
+  is_admin(auth.uid())
 );
 CREATE POLICY "Only admins can delete products" ON products FOR DELETE USING (
-  EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'admin')
+  is_admin(auth.uid())
 );
 
 -- Product variants policies
 CREATE POLICY "Product variants are viewable by everyone" ON product_variants FOR SELECT USING (true);
 CREATE POLICY "Only admins can manage product variants" ON product_variants FOR ALL USING (
-  EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'admin')
+  is_admin(auth.uid())
 );
 
 -- Wishlist policies
@@ -65,17 +83,17 @@ CREATE POLICY "Users can delete own addresses" ON addresses FOR DELETE USING (au
 
 -- Orders policies
 CREATE POLICY "Users can view own orders" ON orders FOR SELECT USING (
-  auth.uid() = user_id OR EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'admin')
+  auth.uid() = user_id OR is_admin(auth.uid())
 );
 CREATE POLICY "Users can create own orders" ON orders FOR INSERT WITH CHECK (auth.uid() = user_id);
 CREATE POLICY "Only admins can update orders" ON orders FOR UPDATE USING (
-  EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'admin')
+  is_admin(auth.uid())
 );
 
 -- Order items policies
 CREATE POLICY "Users can view own order items" ON order_items FOR SELECT USING (
   EXISTS (SELECT 1 FROM orders WHERE orders.id = order_items.order_id AND orders.user_id = auth.uid())
-  OR EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'admin')
+  OR is_admin(auth.uid())
 );
 CREATE POLICY "Users can insert order items for own orders" ON order_items FOR INSERT WITH CHECK (
   EXISTS (SELECT 1 FROM orders WHERE orders.id = order_items.order_id AND orders.user_id = auth.uid())
@@ -84,7 +102,7 @@ CREATE POLICY "Users can insert order items for own orders" ON order_items FOR I
 -- Coupons policies
 CREATE POLICY "Active coupons are viewable by everyone" ON coupons FOR SELECT USING (is_active = true);
 CREATE POLICY "Only admins can manage coupons" ON coupons FOR ALL USING (
-  EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'admin')
+  is_admin(auth.uid())
 );
 
 -- Reviews policies

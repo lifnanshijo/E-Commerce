@@ -7,8 +7,8 @@ export default function Home() {
       {/* Hero Section */}
       <section className="bg-gradient-to-r from-primary-500 to-primary-700 text-white py-20">
         <div className="container mx-auto px-4 text-center">
-          <h1 className="text-5xl font-bold mb-4">Welcome to Your E-Commerce Store</h1>
-          <p className="text-xl mb-8">Discover amazing products with unbeatable offers</p>
+          <h1 className="text-5xl font-bold mb-4">Welcome to Reshmiz Collection</h1>
+          <p className="text-xl mb-8">Discover amazing fashion and lifestyle products with unbeatable offers</p>
           <div className="flex gap-4 justify-center">
             <Link
               href="/products"

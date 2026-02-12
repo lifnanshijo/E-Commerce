@@ -121,6 +121,12 @@ export default async function AdminDashboard() {
         >
           Manage Categories
         </Link>
+        <Link
+          href="/admin/users"
+          className="bg-white border-2 border-purple-600 text-purple-600 py-3 px-4 rounded-lg hover:bg-purple-50 text-center font-semibold"
+        >
+          Manage Users
+        </Link>
       </div>
 
       {/* Recent Orders */}

@@ -7,6 +7,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { FiTrash2, FiPlus, FiMinus, FiShoppingBag } from 'react-icons/fi';
 import toast from 'react-hot-toast';
+import { formatINR } from '@/lib/utils/currency';
+import { PageLoader } from '@/components/ui/Loader';
 
 export default function CartPage() {
   const [cartItems, setCartItems] = useState<any[]>([]);
@@ -50,6 +52,7 @@ export default function CartPage() {
   const updateQuantity = async (itemId: string, newQuantity: number) => {
     if (newQuantity < 1) return;
 
+    setLoading(true);
     const { error } = await supabase
       .from('cart_items')
       .update({ quantity: newQuantity })
@@ -63,9 +66,11 @@ export default function CartPage() {
       ));
       toast.success('Cart updated');
     }
+    setLoading(false);
   };
 
   const removeItem = async (itemId: string) => {
+    setLoading(true);
     const { error } = await supabase
       .from('cart_items')
       .delete()
@@ -77,6 +82,7 @@ export default function CartPage() {
       setCartItems(cartItems.filter(item => item.id !== itemId));
       toast.success('Item removed from cart');
     }
+    setLoading(false);
   };
 
   const subtotal = cartItems.reduce((sum, item) => sum + (item.product.price * item.quantity), 0);
@@ -85,7 +91,7 @@ export default function CartPage() {
   const total = subtotal + tax + shipping;
 
   if (loading) {
-    return <div className="container mx-auto px-4 py-8">Loading...</div>;
+    return <PageLoader text="Loading your cart..." />;
   }
 
   return (
@@ -119,7 +125,7 @@ export default function CartPage() {
                       {item.product.name}
                     </h3>
                   </Link>
-                  <p className="text-gray-600 text-sm mb-2">${item.product.price}</p>
+                  <p className="text-gray-600 text-sm mb-2">{formatINR(item.product.price)}</p>
 
                   <div className="flex items-center gap-4">
                     <div className="flex items-center gap-2 border border-gray-300 rounded-lg">
@@ -148,7 +154,7 @@ export default function CartPage() {
                 </div>
 
                 <div className="text-right">
-                  <p className="font-bold text-lg">${(item.product.price * item.quantity).toFixed(2)}</p>
+                  <p className="font-bold text-lg">{formatINR(item.product.price * item.quantity)}</p>
                 </div>
               </div>
             ))}
@@ -162,21 +168,21 @@ export default function CartPage() {
               <div className="space-y-3 mb-6">
                 <div className="flex justify-between">
                   <span className="text-gray-600">Subtotal</span>
-                  <span className="font-semibold">${subtotal.toFixed(2)}</span>
+                  <span className="font-semibold">{formatINR(subtotal)}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-gray-600">Shipping</span>
                   <span className="font-semibold">
-                    {shipping === 0 ? 'Free' : `$${shipping.toFixed(2)}`}
+                    {shipping === 0 ? 'Free' : formatINR(shipping)}
                   </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-gray-600">Tax (10%)</span>
-                  <span className="font-semibold">${tax.toFixed(2)}</span>
+                  <span className="font-semibold">{formatINR(tax)}</span>
                 </div>
                 <div className="border-t pt-3 flex justify-between text-lg">
                   <span className="font-bold">Total</span>
-                  <span className="font-bold text-primary-600">${total.toFixed(2)}</span>
+                  <span className="font-bold text-primary-600">{formatINR(total)}</span>
                 </div>
               </div>
 
@@ -196,7 +202,7 @@ export default function CartPage() {
 
               {subtotal < 100 && (
                 <p className="text-sm text-gray-600 text-center mt-4">
-                  Add ${(100 - subtotal).toFixed(2)} more for free shipping!
+                  Add {formatINR(100 - subtotal)} more for free shipping!
                 </p>
               )}
             </div>

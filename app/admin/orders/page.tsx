@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
+import { formatINR } from '@/lib/utils/currency';
 
 export default async function AdminOrdersPage() {
   const supabase = await createClient();
@@ -62,7 +63,7 @@ export default async function AdminOrdersPage() {
                   <td className="py-4 px-6">{new Date(order.created_at).toLocaleDateString()}</td>
                   <td className="py-4 px-6">{order.user_id?.slice(0, 8)}...</td>
                   <td className="py-4 px-6">{order.order_items?.length || 0}</td>
-                  <td className="py-4 px-6 font-semibold">${order.total}</td>
+                  <td className="py-4 px-6 font-semibold">{formatINR(order.total)}</td>
                   <td className="py-4 px-6">
                     <span className={`px-3 py-1 rounded-full text-sm capitalize ${getStatusColor(order.status)}`}>
                       {order.status}

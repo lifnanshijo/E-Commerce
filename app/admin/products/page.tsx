@@ -2,7 +2,9 @@ import { createClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
-import { FiEdit, FiTrash2, FiPlus } from 'react-icons/fi';
+import { FiEdit, FiPlus } from 'react-icons/fi';
+import DeleteProductButton from '@/components/admin/DeleteProductButton';
+import { formatINR } from '@/lib/utils/currency';
 
 export default async function AdminProductsPage() {
   const supabase = await createClient();
@@ -64,7 +66,7 @@ export default async function AdminProductsPage() {
                   </div>
                 </td>
                 <td className="py-4 px-6">{product.category?.name || 'N/A'}</td>
-                <td className="py-4 px-6">${product.price}</td>
+                <td className="py-4 px-6">{formatINR(product.price)}</td>
                 <td className="py-4 px-6">{product.stock_quantity}</td>
                 <td className="py-4 px-6">
                   <span className={`px-3 py-1 rounded-full text-sm capitalize ${
@@ -78,9 +80,7 @@ export default async function AdminProductsPage() {
                     <Link href={`/admin/products/edit/${product.id}`} className="text-blue-600 hover:text-blue-700">
                       <FiEdit />
                     </Link>
-                    <button className="text-red-600 hover:text-red-700">
-                      <FiTrash2 />
-                    </button>
+                    <DeleteProductButton productId={product.id} productName={product.name} />
                   </div>
                 </td>
               </tr>

@@ -6,12 +6,15 @@ import { useRouter } from 'next/navigation';
 import { loadStripe } from '@stripe/stripe-js';
 import { Elements } from '@stripe/react-stripe-js';
 import toast from 'react-hot-toast';
+import { formatINR } from '@/lib/utils/currency';
+import { PageLoader } from '@/components/ui/Loader';
 
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!);
 
 export default function CheckoutPage() {
   const [cartItems, setCartItems] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [processingCheckout, setProcessingCheckout] = useState(false);
   const [user, setUser] = useState<any>(null);
   const [addresses, setAddresses] = useState<any[]>([]);
   const [selectedAddress, setSelectedAddress] = useState<string>('');
@@ -98,6 +101,7 @@ export default function CheckoutPage() {
       return;
     }
 
+    setProcessingCheckout(true);
     try {
       const response = await fetch('/api/checkout', {
         method: 'POST',
@@ -121,6 +125,8 @@ export default function CheckoutPage() {
       }
     } catch (error) {
       toast.error('Checkout failed');
+    } finally {
+      setProcessingCheckout(false);
     }
   };
 
@@ -130,7 +136,7 @@ export default function CheckoutPage() {
   const total = subtotal + tax + shipping;
 
   if (loading) {
-    return <div className="container mx-auto px-4 py-8">Loading...</div>;
+    return <PageLoader text="Preparing checkout..." />;
   }
 
   if (cartItems.length === 0) {
@@ -254,7 +260,7 @@ export default function CheckoutPage() {
               {cartItems.map((item: any) => (
                 <div key={item.id} className="flex justify-between text-sm">
                   <span>{item.product.name} x {item.quantity}</span>
-                  <span>${(item.product.price * item.quantity).toFixed(2)}</span>
+                  <span>{formatINR(item.product.price * item.quantity)}</span>
                 </div>
               ))}
             </div>
@@ -262,28 +268,35 @@ export default function CheckoutPage() {
             <div className="space-y-3 mb-6 pt-4 border-t">
               <div className="flex justify-between">
                 <span className="text-gray-600">Subtotal</span>
-                <span className="font-semibold">${subtotal.toFixed(2)}</span>
+                <span className="font-semibold">{formatINR(subtotal)}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-gray-600">Shipping</span>
-                <span className="font-semibold">{shipping === 0 ? 'Free' : `$${shipping.toFixed(2)}`}</span>
+                <span className="font-semibold">{shipping === 0 ? 'Free' : formatINR(shipping)}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-gray-600">Tax</span>
-                <span className="font-semibold">${tax.toFixed(2)}</span>
+                <span className="font-semibold">{formatINR(tax)}</span>
               </div>
               <div className="border-t pt-3 flex justify-between text-lg">
                 <span className="font-bold">Total</span>
-                <span className="font-bold text-primary-600">${total.toFixed(2)}</span>
+                <span className="font-bold text-primary-600">{formatINR(total)}</span>
               </div>
             </div>
 
             <button
               onClick={handleCheckout}
-              disabled={!selectedAddress && addresses.length === 0}
-              className="w-full bg-primary-600 text-white py-3 rounded-lg hover:bg-primary-700 transition disabled:bg-gray-400 disabled:cursor-not-allowed"
+              disabled={(!selectedAddress && addresses.length === 0) || processingCheckout}
+              className="w-full bg-primary-600 text-white py-3 rounded-lg hover:bg-primary-700 transition disabled:bg-gray-400 disabled:cursor-not-allowed flex items-center justify-center gap-2"
             >
-              Place Order
+              {processingCheckout ? (
+                <>
+                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  Processing...
+                </>
+              ) : (
+                'Place Order'
+              )}
             </button>
           </div>
         </div>

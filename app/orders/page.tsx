@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { FiPackage, FiClock, FiCheckCircle, FiTruck } from 'react-icons/fi';
+import { formatINR } from '@/lib/utils/currency';
 
 export default async function OrdersPage() {
   const supabase = await createClient();
@@ -73,7 +74,7 @@ export default async function OrdersPage() {
                   </div>
                   <div>
                     <p className="text-sm text-gray-600">Total</p>
-                    <p className="font-bold text-lg text-primary-600">${order.total}</p>
+                    <p className="font-bold text-lg text-primary-600">{formatINR(order.total)}</p>
                   </div>
                   <div>
                     <div className={`flex items-center gap-2 px-4 py-2 rounded-full ${getStatusColor(order.status)}`}>
@@ -93,7 +94,7 @@ export default async function OrdersPage() {
                         <p className="font-medium">{item.name}</p>
                         <p className="text-sm text-gray-600">Quantity: {item.quantity}</p>
                       </div>
-                      <p className="font-semibold">${item.price * item.quantity}</p>
+                      <p className="font-semibold">{formatINR(item.price * item.quantity)}</p>
                     </div>
                   ))}
                 </div>
