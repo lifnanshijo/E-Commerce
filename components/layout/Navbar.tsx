@@ -64,7 +64,6 @@ export default function Navbar() {
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2">
-            {/* Logo Space - Replace with your logo */}
             <div className="w-10 h-10 bg-primary-600 rounded-lg flex items-center justify-center">
               <span className="text-white font-bold text-xl">R</span>
             </div>
@@ -99,7 +98,10 @@ export default function Navbar() {
             </Link>
             <Link href="/cart" className="text-gray-700 hover:text-primary-600">
               <FiShoppingCart className="text-xl" />
-            </Link>">
+            </Link>
+            
+            {user ? (
+              <div className="relative">
                 <button 
                   onClick={() => setDropdownOpen(!dropdownOpen)}
                   className="flex items-center space-x-2 text-gray-700 hover:text-primary-600"
@@ -151,9 +153,7 @@ export default function Navbar() {
                       </button>
                     </div>
                   </>
-                )}gn Out
-                  </button>
-                </div>
+                )}
               </div>
             ) : (
               <Link
@@ -165,17 +165,67 @@ export default function Navbar() {
             )}
           </div>
 
-          {/* Mobile M
+          {/* Mobile Menu Button */}
+          <button
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="md:hidden text-gray-700"
+          >
+            {mobileMenuOpen ? <FiX className="text-2xl" /> : <FiMenu className="text-2xl" />}
+          </button>
+        </div>
+
+        {/* Mobile Menu */}
+        {mobileMenuOpen && (
+          <div className="md:hidden py-4 border-t">
+            <div className="relative mb-4">
+              <input
+                type="text"
+                placeholder="Search products..."
+                className="w-full px-4 py-2 pl-10 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+              />
+              <FiSearch className="absolute left-3 top-3 text-gray-400" />
+            </div>
+            <Link 
+              href="/products" 
+              onClick={() => setMobileMenuOpen(false)}
+              className="block py-2 text-gray-700 hover:text-primary-600"
+            >
+              Products
+            </Link>
+            <Link 
+              href="/offers" 
+              onClick={() => setMobileMenuOpen(false)}
+              className="block py-2 text-gray-700 hover:text-primary-600"
+            >
+              Offers
+            </Link>
+            <Link 
+              href="/wishlist" 
+              onClick={() => setMobileMenuOpen(false)}
+              className="block py-2 text-gray-700 hover:text-primary-600"
+            >
+              Wishlist
+            </Link>
+            <Link 
+              href="/cart" 
+              onClick={() => setMobileMenuOpen(false)}
+              className="block py-2 text-gray-700 hover:text-primary-600"
+            >
+              Cart
+            </Link>
+            {user ? (
+              <>
+                <Link 
                   href="/profile" 
                   onClick={() => setMobileMenuOpen(false)}
-                  className="block text-gray-700 hover:text-primary-600"
+                  className="block py-2 text-gray-700 hover:text-primary-600"
                 >
                   My Profile
                 </Link>
                 <Link 
                   href="/orders" 
                   onClick={() => setMobileMenuOpen(false)}
-                  className="block text-gray-700 hover:text-primary-600"
+                  className="block py-2 text-gray-700 hover:text-primary-600"
                 >
                   My Orders
                 </Link>
@@ -183,14 +233,14 @@ export default function Navbar() {
                   <Link 
                     href="/admin" 
                     onClick={() => setMobileMenuOpen(false)}
-                    className="block text-purple-600 hover:text-purple-700 font-medium"
+                    className="block py-2 text-purple-600 hover:text-purple-700 font-medium"
                   >
                     Admin Panel
                   </Link>
                 )}
                 <button
                   onClick={handleSignOut}
-                  className="block w-full text-left text-red-600 hover:text-red-700 font-medium"
+                  className="block w-full text-left py-2 text-red-600 hover:text-red-700 font-medium"
                 >
                   Sign Out
                 </button>
@@ -199,42 +249,8 @@ export default function Navbar() {
               <Link 
                 href="/auth/login" 
                 onClick={() => setMobileMenuOpen(false)}
-                className="block text-primary-600 font-semibold"
-              
-                placeholder="Search products..."
-                className="w-full px-4 py-2 pl-10 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
-              />
-              <FiSearch className="absolute left-3 top-3 text-gray-400" />
-            </div>
-            <Link href="/products" className="block text-gray-700 hover:text-primary-600">
-              Products
-            </Link>
-            <Link href="/offers" className="block text-gray-700 hover:text-primary-600">
-              Offers
-            </Link>
-            <Link href="/wishlist" className="block text-gray-700 hover:text-primary-600">
-              Wishlist
-            </Link>
-            <Link href="/cart" className="block text-gray-700 hover:text-primary-600">
-              Cart
-            </Link>
-            {user ? (
-              <>
-                <Link href="/profile" className="block text-gray-700 hover:text-primary-600">
-                  My Profile
-                </Link>
-                <Link href="/orders" className="block text-gray-700 hover:text-primary-600">
-                  My Orders
-                </Link>
-                <button
-                  onClick={handleSignOut}
-                  className="block w-full text-left text-gray-700 hover:text-primary-600"
-                >
-                  Sign Out
-                </button>
-              </>
-            ) : (
-              <Link href="/auth/login" className="block text-primary-600 font-semibold">
+                className="block py-2 text-primary-600 font-semibold"
+              >
                 Sign In
               </Link>
             )}
