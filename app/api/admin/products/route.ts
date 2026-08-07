@@ -4,7 +4,7 @@ import { NextResponse } from 'next/server';
 export async function POST(request: Request) {
   try {
     const supabase = await createClient();
-    
+
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -21,15 +21,48 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json();
-    
-    const { data: product, error } = await supabase
-      .from('products')
-      .insert([body])
-      .select()
-      .single();
 
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 400 });
+    let originalSlug = body.slug || '';
+    let counter = 0;
+    let success = false;
+    let product = null;
+    let lastError = null;
+
+    while (!success && counter < 10) {
+      const payload = {
+        ...body,
+        slug: counter === 0 ? originalSlug : `${originalSlug}-${counter}`
+      };
+
+      const { data, error } = await supabase
+        .from('products')
+        .insert([payload])
+        .select()
+        .single();
+
+      if (error) {
+        lastError = error;
+        // Verify if it is a unique key violation on products_slug_key
+        if (error.code === '23505' && error.message.includes('products_slug_key')) {
+          counter++;
+        } else {
+          // If it is another error (like validation, missing fields), don't retry and return it
+          break;
+        }
+      } else {
+        product = data;
+        success = true;
+      }
+    }
+
+    if (!success) {
+      if (lastError && lastError.code === '23505' && lastError.message.includes('products_slug_key')) {
+        return NextResponse.json(
+          { error: 'A product with this slug already exists. Please choose a different slug.' },
+          { status: 400 }
+        );
+      }
+      return NextResponse.json({ error: lastError?.message || 'Failed to save product' }, { status: 400 });
     }
 
     return NextResponse.json({ product }, { status: 201 });
@@ -44,7 +77,7 @@ export async function POST(request: Request) {
 export async function GET(request: Request) {
   try {
     const supabase = await createClient();
-    
+
     const { searchParams } = new URL(request.url);
     const status = searchParams.get('status');
     const category = searchParams.get('category');

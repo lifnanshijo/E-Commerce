@@ -7,7 +7,7 @@ export async function GET(
 ) {
   try {
     const supabase = await createClient();
-    
+
     const { data: product, error } = await supabase
       .from('products')
       .select('*, category:categories(*)')
@@ -33,7 +33,7 @@ export async function PUT(
 ) {
   try {
     const supabase = await createClient();
-    
+
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -50,16 +50,49 @@ export async function PUT(
     }
 
     const body = await request.json();
-    
-    const { data: product, error } = await supabase
-      .from('products')
-      .update(body)
-      .eq('id', params.id)
-      .select()
-      .single();
 
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 400 });
+    let originalSlug = body.slug;
+    let counter = 0;
+    let success = false;
+    let product = null;
+    let lastError = null;
+
+    while (!success && counter < 10) {
+      const payload = {
+        ...body,
+      };
+      if (originalSlug) {
+        payload.slug = counter === 0 ? originalSlug : `${originalSlug}-${counter}`;
+      }
+
+      const { data, error } = await supabase
+        .from('products')
+        .update(payload)
+        .eq('id', params.id)
+        .select()
+        .single();
+
+      if (error) {
+        lastError = error;
+        if (error.code === '23505' && error.message.includes('products_slug_key')) {
+          counter++;
+        } else {
+          break;
+        }
+      } else {
+        product = data;
+        success = true;
+      }
+    }
+
+    if (!success) {
+      if (lastError && lastError.code === '23505' && lastError.message.includes('products_slug_key')) {
+        return NextResponse.json(
+          { error: 'A product with this slug already exists. Please choose a different slug.' },
+          { status: 400 }
+        );
+      }
+      return NextResponse.json({ error: lastError?.message || 'Failed to update product' }, { status: 400 });
     }
 
     return NextResponse.json({ product });
@@ -77,7 +110,7 @@ export async function DELETE(
 ) {
   try {
     const supabase = await createClient();
-    
+
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
