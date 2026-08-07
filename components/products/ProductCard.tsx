@@ -4,6 +4,7 @@ import { Product } from '@/lib/types';
 import { formatINR } from '@/lib/utils/currency';
 import AddToCartButton from './AddToCartButton';
 import WishlistButton from './WishlistButton';
+import { getSafeImageUrl } from '@/lib/utils/image';
 
 interface ProductCardProps {
   product: Product;
@@ -21,7 +22,7 @@ export default function ProductCard({ product }: ProductCardProps) {
         <div className="relative h-64 overflow-hidden">
           {product.images && product.images[0] ? (
             <Image
-              src={product.images[0]}
+              src={getSafeImageUrl(product.images[0])}
               alt={product.name}
               fill
               className="object-cover group-hover:scale-105 transition-transform duration-300"
@@ -31,13 +32,13 @@ export default function ProductCard({ product }: ProductCardProps) {
               <span className="text-gray-400">No image</span>
             </div>
           )}
-          
+
           {hasDiscount && (
             <div className="absolute top-2 right-2 bg-red-500 text-white px-2 py-1 rounded-md text-sm font-semibold">
               -{discountPercentage}%
             </div>
           )}
-          
+
           {product.is_new_arrival && (
             <div className="absolute top-2 left-2 bg-green-500 text-white px-2 py-1 rounded-md text-sm font-semibold">
               New
@@ -52,9 +53,9 @@ export default function ProductCard({ product }: ProductCardProps) {
             {product.name}
           </h3>
         </Link>
-        
+
         <p className="text-gray-600 text-sm mb-3 line-clamp-2">{product.description}</p>
-        
+
         <div className="flex items-center justify-between mb-3">
           <div>
             <span className="text-2xl font-bold text-gray-900">{formatINR(product.price)}</span>
@@ -64,7 +65,7 @@ export default function ProductCard({ product }: ProductCardProps) {
               </span>
             )}
           </div>
-          
+
           {product.stock_quantity < 10 && product.stock_quantity > 0 && (
             <span className="text-xs text-orange-600 font-semibold">
               Only {product.stock_quantity} left

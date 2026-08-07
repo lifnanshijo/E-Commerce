@@ -1,6 +1,10 @@
 import { createClient } from '@/lib/supabase/server';
 import ProductCard from '@/components/products/ProductCard';
 import { notFound } from 'next/navigation';
+import { MOCK_CATEGORIES, MOCK_PRODUCTS } from '@/lib/mock-data';
+import { Product, Category } from '@/lib/types';
+
+export const dynamic = 'force-dynamic';
 
 interface CategoryPageProps {
   params: {
@@ -11,27 +15,65 @@ interface CategoryPageProps {
 export default async function CategoryPage({ params }: CategoryPageProps) {
   const supabase = await createClient();
 
-  // Get category
-  const { data: category, error: categoryError } = await supabase
-    .from('categories')
-    .select('*')
-    .eq('slug', params.slug)
-    .single();
+  let category: Category | null = null;
+  let products: Product[] = [];
+  let isFallback = false;
 
-  if (categoryError || !category) {
-    notFound();
+  try {
+    // Get category
+    const { data: categoryData, error: categoryError } = await supabase
+      .from('categories')
+      .select('*')
+      .eq('slug', params.slug)
+      .single();
+
+    if (categoryError || !categoryData) {
+      console.warn('Category not found online, attempting mock fallback...');
+      const mockCat = MOCK_CATEGORIES.find(c => c.slug === params.slug);
+      if (mockCat) {
+        category = mockCat;
+        products = MOCK_PRODUCTS.filter(p => p.category_id === mockCat.id);
+        isFallback = true;
+      } else {
+        notFound();
+      }
+    } else {
+      category = categoryData as Category;
+
+      // Get products in this category
+      const { data: productsData, error: productsError } = await supabase
+        .from('products')
+        .select('*, category:categories(*)')
+        .eq('category_id', category.id)
+        .eq('status', 'active')
+        .order('created_at', { ascending: false });
+
+      if (productsError) {
+        console.error('Error fetching category products, using mock fallback:', productsError);
+        products = MOCK_PRODUCTS.filter(p => p.category_id === category?.id);
+        isFallback = true;
+      } else {
+        products = (productsData as Product[]) || [];
+        if (products.length === 0) {
+          products = MOCK_PRODUCTS.filter(p => p.category_id === category?.id);
+          isFallback = true;
+        }
+      }
+    }
+  } catch (err) {
+    console.error('Unexpected error in Category page, using mock fallback:', err);
+    const mockCat = MOCK_CATEGORIES.find(c => c.slug === params.slug);
+    if (mockCat) {
+      category = mockCat;
+      products = MOCK_PRODUCTS.filter(p => p.category_id === mockCat.id);
+      isFallback = true;
+    } else {
+      notFound();
+    }
   }
 
-  // Get products in this category
-  const { data: products, error: productsError } = await supabase
-    .from('products')
-    .select('*, category:categories(*)')
-    .eq('category_id', category.id)
-    .eq('status', 'active')
-    .order('created_at', { ascending: false });
-
-  if (productsError) {
-    console.error('Error fetching products:', productsError);
+  if (!category) {
+    notFound();
   }
 
   return (
@@ -39,13 +81,15 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
       <div className="mb-8">
         <h1 className="text-4xl font-bold text-gray-900">{category.name}</h1>
         {category.description && (
-          <p className="text-gray-600 mt-2">{category.description}</p>
+          <p className="text-gray-600 mt-2">
+            {category.description} {isFallback && '(Offline Demo Mode)'}
+          </p>
         )}
       </div>
 
-      {products && products.length > 0 ? (
+      {products.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {products.map((product: any) => (
+          {products.map((product: Product) => (
             <ProductCard key={product.id} product={product} />
           ))}
         </div>

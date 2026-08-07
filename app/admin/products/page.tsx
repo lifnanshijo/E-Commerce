@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { FiEdit, FiPlus } from 'react-icons/fi';
 import DeleteProductButton from '@/components/admin/DeleteProductButton';
 import { formatINR } from '@/lib/utils/currency';
+import { getSafeImageUrl } from '@/lib/utils/image';
 
 export default async function AdminProductsPage() {
   const supabase = await createClient();
@@ -57,7 +58,7 @@ export default async function AdminProductsPage() {
                   <div className="flex items-center gap-3">
                     <div className="relative w-12 h-12 flex-shrink-0">
                       {product.images?.[0] ? (
-                        <Image src={product.images[0]} alt={product.name} fill className="object-cover rounded" />
+                        <Image src={getSafeImageUrl(product.images[0])} alt={product.name} fill className="object-cover rounded" />
                       ) : (
                         <div className="w-full h-full bg-gray-200 rounded" />
                       )}
@@ -69,9 +70,8 @@ export default async function AdminProductsPage() {
                 <td className="py-4 px-6">{formatINR(product.price)}</td>
                 <td className="py-4 px-6">{product.stock_quantity}</td>
                 <td className="py-4 px-6">
-                  <span className={`px-3 py-1 rounded-full text-sm capitalize ${
-                    product.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
-                  }`}>
+                  <span className={`px-3 py-1 rounded-full text-sm capitalize ${product.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
+                    }`}>
                     {product.status}
                   </span>
                 </td>

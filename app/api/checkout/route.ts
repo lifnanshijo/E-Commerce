@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import Stripe from 'stripe';
 import { createClient } from '@/lib/supabase/server';
+import { getSafeImageUrl } from '@/lib/utils/image';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
   apiVersion: '2023-10-16',
@@ -72,7 +73,7 @@ export async function POST(req: NextRequest) {
           currency: 'inr',
           product_data: {
             name: item.product.name,
-            images: item.product.images?.[0] ? [item.product.images[0]] : [],
+            images: item.product.images?.[0] ? [getSafeImageUrl(item.product.images[0])] : [],
           },
           unit_amount: Math.round(item.product.price * 100),
         },

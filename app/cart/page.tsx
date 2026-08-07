@@ -9,6 +9,7 @@ import { FiTrash2, FiPlus, FiMinus, FiShoppingBag } from 'react-icons/fi';
 import toast from 'react-hot-toast';
 import { formatINR } from '@/lib/utils/currency';
 import { PageLoader } from '@/components/ui/Loader';
+import { getSafeImageUrl } from '@/lib/utils/image';
 
 export default function CartPage() {
   const [cartItems, setCartItems] = useState<any[]>([]);
@@ -107,7 +108,7 @@ export default function CartPage() {
                 <div className="relative w-24 h-24 flex-shrink-0">
                   {item.product.images && item.product.images[0] ? (
                     <Image
-                      src={item.product.images[0]}
+                      src={getSafeImageUrl(item.product.images[0])}
                       alt={item.product.name}
                       fill
                       className="object-cover rounded"

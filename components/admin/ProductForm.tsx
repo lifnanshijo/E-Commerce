@@ -1,8 +1,9 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
+import { FiUpload } from 'react-icons/fi';
 import { Product, Category } from '@/lib/types';
 import { ButtonLoader } from '@/components/ui/Loader';
 
@@ -34,7 +35,10 @@ export default function ProductForm({ product, categories }: ProductFormProps) {
   });
 
   const [imageUrls, setImageUrls] = useState(product?.images || []);
-  const [newImageUrl, setNewImageUrl] = useState('');
+  const [imageFiles, setImageFiles] = useState<File[]>([]);
+  const [filePreviews, setFilePreviews] = useState<string[]>([]);
+  const [dragOver, setDragOver] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     // Auto-generate slug from name
@@ -60,11 +64,43 @@ export default function ProductForm({ product, categories }: ProductFormProps) {
     }
   };
 
-  const addImageUrl = () => {
-    if (newImageUrl.trim()) {
-      setImageUrls([...imageUrls, newImageUrl.trim()]);
-      setNewImageUrl('');
-    }
+  const addFiles = (files: FileList | File[]) => {
+    const validFiles = Array.from(files).filter((file) => file.type.startsWith('image/'));
+    if (validFiles.length === 0) return;
+
+    setImageFiles((prev) => [...prev, ...validFiles]);
+    setFilePreviews((prev) => [
+      ...prev,
+      ...validFiles.map((file) => URL.createObjectURL(file)),
+    ]);
+  };
+
+  const removeFile = (index: number) => {
+    setFilePreviews((prev) => {
+      URL.revokeObjectURL(prev[index]);
+      return prev.filter((_, i) => i !== index);
+    });
+    setImageFiles((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files) addFiles(e.target.files);
+    e.target.value = '';
+  };
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    setDragOver(true);
+  };
+
+  const handleDragLeave = () => {
+    setDragOver(false);
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setDragOver(false);
+    addFiles(e.dataTransfer.files);
   };
 
   const removeImage = (index: number) => {
@@ -77,6 +113,25 @@ export default function ProductForm({ product, categories }: ProductFormProps) {
     setError('');
 
     try {
+      let images = [...imageUrls];
+
+      // Upload any newly selected files first, then store only the public URLs.
+      if (imageFiles.length > 0) {
+        const uploadFormData = new FormData();
+        imageFiles.forEach((file) => uploadFormData.append('images', file));
+
+        const uploadResponse = await fetch('/api/admin/images', {
+          method: 'POST',
+          body: uploadFormData,
+        });
+        const uploadData = await uploadResponse.json();
+
+        if (!uploadResponse.ok) {
+          throw new Error(uploadData.error || 'Failed to upload images');
+        }
+        images = images.concat(uploadData.urls);
+      }
+
       const url = product 
         ? `/api/admin/products/${product.id}` 
         : '/api/admin/products';
@@ -88,7 +143,8 @@ export default function ProductForm({ product, categories }: ProductFormProps) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...formData,
-          images: imageUrls,
+          sku: formData.sku?.trim() ? formData.sku.trim() : null,
+          images,
         }),
       });
 
@@ -233,45 +289,88 @@ export default function ProductForm({ product, categories }: ProductFormProps) {
 
       <div className="bg-white rounded-lg shadow-md p-6 space-y-4">
         <h2 className="text-xl font-bold mb-4">Images</h2>
-        
-        <div className="flex gap-2">
-          <input
-            type="url"
-            value={newImageUrl}
-            onChange={(e) => setNewImageUrl(e.target.value)}
-            placeholder="Enter image URL"
-            className="flex-1 px-4 py-2 border rounded-lg focus:ring-2 focus:ring-primary-500"
-          />
+
+        {/* Upload / drag-drop zone */}
+        <div
+          onClick={() => fileInputRef.current?.click()}
+          onDragOver={handleDragOver}
+          onDragLeave={handleDragLeave}
+          onDrop={handleDrop}
+          className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors ${
+            dragOver
+              ? 'border-primary-500 bg-primary-50'
+              : 'border-gray-300 hover:border-primary-500 hover:bg-gray-50'
+          }`}
+        >
+          <FiUpload className="mx-auto text-3xl text-gray-400 mb-2" />
+          <p className="text-gray-600 font-medium">Drag & drop images here</p>
+          <p className="text-sm text-gray-400 mt-1">PNG, JPG, WebP up to 5MB each</p>
           <button
             type="button"
-            onClick={addImageUrl}
-            className="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700"
+            onClick={(e) => {
+              e.stopPropagation();
+              fileInputRef.current?.click();
+            }}
+            className="mt-4 px-6 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700"
           >
-            Add Image
+            Upload Image
           </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            multiple
+            className="hidden"
+            onChange={handleFileChange}
+          />
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
-          {imageUrls.map((url, index) => (
-            <div key={index} className="relative group">
-              <div className="relative w-full h-32">
-                <Image
-                  src={url}
-                  alt={`Product ${index + 1}`}
-                  fill
-                  className="object-cover rounded-lg"
-                />
+        {(imageFiles.length > 0 || imageUrls.length > 0) && (
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
+            {imageFiles.map((file, index) => (
+              <div key={`file-${index}`} className="relative group">
+                <div className="relative w-full h-32">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={filePreviews[index]}
+                    alt={file.name}
+                    className="w-full h-full object-cover rounded-lg"
+                  />
+                </div>
+                <span className="absolute bottom-2 left-2 bg-black/60 text-white text-xs px-2 py-0.5 rounded">
+                  Pending
+                </span>
+                <button
+                  type="button"
+                  onClick={() => removeFile(index)}
+                  className="absolute top-2 right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center hover:bg-red-600"
+                >
+                  ×
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => removeImage(index)}
-                className="absolute top-2 right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center hover:bg-red-600"
-              >
-                ×
-              </button>
-            </div>
-          ))}
-        </div>
+            ))}
+
+            {imageUrls.map((url, index) => (
+              <div key={`url-${index}`} className="relative group">
+                <div className="relative w-full h-32">
+                  <Image
+                    src={url}
+                    alt={`Product ${index + 1}`}
+                    fill
+                    className="object-cover rounded-lg"
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={() => removeImage(index)}
+                  className="absolute top-2 right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center hover:bg-red-600"
+                >
+                  ×
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className="bg-white rounded-lg shadow-md p-6 space-y-4">

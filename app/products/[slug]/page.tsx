@@ -5,6 +5,9 @@ import { FiStar } from 'react-icons/fi';
 import Link from 'next/link';
 import { formatINR } from '@/lib/utils/currency';
 import ProductActions from '@/components/products/ProductActions';
+import { getSafeImageUrl } from '@/lib/utils/image';
+
+export const dynamic = 'force-dynamic';
 
 interface ProductPageProps {
   params: {
@@ -66,7 +69,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
           <div className="relative h-96 md:h-[500px] bg-gray-100 rounded-lg overflow-hidden mb-4">
             {product.images && product.images[0] ? (
               <Image
-                src={product.images[0]}
+                src={getSafeImageUrl(product.images[0])}
                 alt={product.name}
                 fill
                 className="object-contain"
@@ -77,13 +80,13 @@ export default async function ProductPage({ params }: ProductPageProps) {
               </div>
             )}
           </div>
-          
+
           {/* Thumbnail images */}
           {product.images && product.images.length > 1 && (
             <div className="grid grid-cols-4 gap-2">
               {product.images.slice(0, 4).map((image: string, index: number) => (
                 <div key={index} className="relative h-20 bg-gray-100 rounded-md overflow-hidden cursor-pointer hover:opacity-75">
-                  <Image src={image} alt={`${product.name} ${index + 1}`} fill className="object-cover" />
+                  <Image src={getSafeImageUrl(image)} alt={`${product.name} ${index + 1}`} fill className="object-cover" />
                 </div>
               ))}
             </div>
@@ -97,9 +100,9 @@ export default async function ProductPage({ params }: ProductPageProps) {
               New Arrival
             </span>
           )}
-          
+
           <h1 className="text-3xl font-bold text-gray-900 mb-4">{product.name}</h1>
-          
+
           {/* Rating */}
           <div className="flex items-center gap-2 mb-4">
             <div className="flex text-yellow-400">
@@ -175,7 +178,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
               <Link key={relatedProduct.id} href={`/products/${relatedProduct.slug}`} className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition">
                 <div className="relative h-48">
                   {relatedProduct.images && relatedProduct.images[0] ? (
-                    <Image src={relatedProduct.images[0]} alt={relatedProduct.name} fill className="object-cover" />
+                    <Image src={getSafeImageUrl(relatedProduct.images[0])} alt={relatedProduct.name} fill className="object-cover" />
                   ) : (
                     <div className="w-full h-full bg-gray-200 flex items-center justify-center text-gray-400">
                       No image

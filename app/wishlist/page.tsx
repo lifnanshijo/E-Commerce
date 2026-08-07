@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { FiShoppingBag, FiHeart } from 'react-icons/fi';
 import { formatINR } from '@/lib/utils/currency';
 import WishlistActions from '@/components/products/WishlistActions';
+import { getSafeImageUrl } from '@/lib/utils/image';
 
 export default async function WishlistPage() {
   const supabase = await createClient();
@@ -44,7 +45,7 @@ export default async function WishlistPage() {
                 <div className="relative h-48">
                   {item.product.images && item.product.images[0] ? (
                     <Image
-                      src={item.product.images[0]}
+                      src={getSafeImageUrl(item.product.images[0])}
                       alt={item.product.name}
                       fill
                       className="object-cover hover:scale-105 transition-transform duration-300"
@@ -70,7 +71,7 @@ export default async function WishlistPage() {
                   </h3>
                 </Link>
                 <p className="text-xl font-bold text-gray-900 mb-3">{formatINR(item.product.price)}</p>
-                
+
                 {item.product.stock_quantity > 0 && item.product.stock_quantity < 10 && (
                   <p className="text-xs text-orange-600 font-semibold mb-3">
                     Only {item.product.stock_quantity} left in stock!
