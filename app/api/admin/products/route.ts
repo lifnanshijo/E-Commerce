@@ -10,13 +10,9 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('role')
-      .eq('id', user.id)
-      .single();
-
-    if (profile?.role !== 'admin') {
+    // Check if the user is an admin using the is_admin RPC function
+    const { data: { is_admin } } = await supabase.rpc('is_admin', { user_id: user.id });
+    if (!is_admin) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
